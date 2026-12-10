@@ -34,8 +34,6 @@ export const http = axios.create({
 
 // ── 요청 인터셉터: 모든 요청에 공통으로 붙일 것 ──
 http.interceptors.request.use((config) => {
-  // 인증은 JWT HttpOnly 쿠키로 한다 (docs/roadmap/stage-2-reservation.md 결정 사항).
-  // 브라우저는 같은 출처(/api/**) 요청에 쿠키를 알아서 실어 보내므로 여기서 할 일이 없다.
   // 요청 ID, 언어 같은 공통 헤더가 생기면 여기서 한 번만 붙인다: config.headers.set("X-Request-Id", ...)
   return config;
 });
@@ -47,19 +45,24 @@ http.interceptors.response.use(
     response.data = (response.data as ApiResult<unknown>).data;
     return response;
   },
-  (error: AxiosError<ErrorResponse>) => {
-    if (error.response) {
-      const { status, data } = error.response;
-      return Promise.reject(
-        new ApiError(status, data?.code ?? "UNKNOWN", data?.message ?? `요청 실패 (${status})`),
-      );
-    }
-    return Promise.reject(new ApiError(0, "NETWORK_ERROR", "서버에 연결할 수 없습니다."));
-  },
+  (error: AxiosError<ErrorResponse>) => Promise.reject(toApiError(error)),
 );
+
+function toApiError(error: AxiosError<ErrorResponse>): ApiError {
+  if (error.response) {
+    const { status, data } = error.response;
+    return new ApiError(status, data?.code ?? "UNKNOWN", data?.message ?? `요청 실패 (${status})`);
+  }
+  return new ApiError(0, "NETWORK_ERROR", "서버에 연결할 수 없습니다.");
+}
 
 // 자주 쓰는 GET을 짧게. 인터셉터가 껍데기를 벗겨 주므로 바로 T를 돌려준다
 export async function get<T>(url: string, config?: Parameters<typeof http.get>[1]): Promise<T> {
   const res = await http.get<T>(url, config);
+  return res.data;
+}
+
+export async function post<T>(url: string, body?: unknown): Promise<T> {
+  const res = await http.post<T>(url, body);
   return res.data;
 }

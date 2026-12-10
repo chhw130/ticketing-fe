@@ -1,10 +1,11 @@
 "use client";
 
 import { Alert, Box, Button, chakra, Flex, Grid, HStack, Link, Stack, Text } from "@chakra-ui/react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import NextLink from "next/link";
 import { useState } from "react";
-import { seatsQuery } from "@/lib/queries";
+import { ApiError } from "@/lib/http";
+import { reserveSeat, scheduleKeys, seatsQuery } from "@/lib/queries";
 import { formatDateTime, formatPrice, GRADE_COLOR, GRADE_ORDER, type Seat } from "@/lib/schedule";
 
 // 좌석 배치도. 브라우저에서 직접 API를 부른다 (CSR).
@@ -13,6 +14,12 @@ import { formatDateTime, formatPrice, GRADE_COLOR, GRADE_ORDER, type Seat } from
 export function SeatMap({ scheduleId }: { scheduleId: string }) {
   const { data, error, isPending, isFetching, refetch } = useQuery(seatsQuery(scheduleId));
   const [selectedSeatId, setSelectedSeatId] = useState<number | null>(null);
+  const queryClient = useQueryClient();
+  const reservation = useMutation({
+    mutationFn: (seat: Seat) => reserveSeat(seat.seatId),
+    // 실패해도 다른 사람이 먼저 예매한 경우일 수 있어 좌석을 다시 받는다
+    onSettled: () => queryClient.invalidateQueries({ queryKey: scheduleKeys.seats(scheduleId) }),
+  });
 
   // isPending: 아직 한 번도 데이터를 못 받은 상태 (새로고침 중에는 false라 기존 배치도가 그대로 보인다)
   if (isPending) {
@@ -79,11 +86,12 @@ export function SeatMap({ scheduleId }: { scheduleId: string }) {
                     <SeatButton
                       key={seat.seatId}
                       seat={seat}
-                      disabled={!data.open || seat.status === "SOLD"}
+                      disabled={!data.open || seat.status === "SOLD" || reservation.isPending}
                       selected={seat.seatId === selectedSeat?.seatId}
-                      onSelect={() =>
-                        setSelectedSeatId((prev) => (prev === seat.seatId ? null : seat.seatId))
-                      }
+                      onSelect={() => {
+                        reservation.reset();
+                        setSelectedSeatId((prev) => (prev === seat.seatId ? null : seat.seatId));
+                      }}
                     />
                   ))}
                 </Grid>
@@ -93,6 +101,21 @@ export function SeatMap({ scheduleId }: { scheduleId: string }) {
         </Stack>
         <Legend />
       </Box>
+
+      {reservation.isSuccess && (
+        <Alert.Root status="success" mt="6" role="status">
+          <Alert.Indicator />
+          <Alert.Title>
+            {reservation.variables.grade}석 {reservation.variables.seatNumber}번을 예매했습니다.
+          </Alert.Title>
+        </Alert.Root>
+      )}
+      {reservation.isError && (
+        <Alert.Root status="error" mt="6" role="alert">
+          <Alert.Indicator />
+          <Alert.Title>{reserveErrorMessage(reservation.error)}</Alert.Title>
+        </Alert.Root>
+      )}
 
       <Flex mt="6" align="center" justify="space-between" borderWidth="1px" rounded="lg" px="4" py="3">
         {selectedSeat ? (
@@ -107,8 +130,12 @@ export function SeatMap({ scheduleId }: { scheduleId: string }) {
             좌석을 선택하세요.
           </Text>
         )}
-        {/* 예매 API는 2단계에서 만든다. 지금은 선택까지만 */}
-        <Button size="sm" disabled title="2단계에서 예매 API를 연결합니다">
+        <Button
+          size="sm"
+          disabled={!selectedSeat}
+          loading={reservation.isPending}
+          onClick={() => selectedSeat && reservation.mutate(selectedSeat)}
+        >
           예매하기
         </Button>
       </Flex>
@@ -118,6 +145,13 @@ export function SeatMap({ scheduleId }: { scheduleId: string }) {
       </Link>
     </Box>
   );
+}
+
+function reserveErrorMessage(error: Error) {
+  if (error instanceof ApiError && error.code === "SEAT_ALREADY_RESERVED") {
+    return "이미 예매된 좌석입니다. 다른 좌석을 선택해 주세요.";
+  }
+  return "예매하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 }
 
 function SeatButton({

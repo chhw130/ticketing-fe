@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { get } from "./http";
+import { get, post } from "./http";
 import type { ScheduleSeats } from "./schedule";
 
 // TanStack Query 조회 정의 모음 (클라이언트 컴포넌트용).
@@ -26,4 +26,9 @@ export function seatsQuery(scheduleId: string) {
       }),
     staleTime: 0,
   });
+}
+
+// 예매 id를 돌려준다
+export function reserveSeat(seatId: number) {
+  return post<number>(`/api/seats/${seatId}/reservations`);
 }
