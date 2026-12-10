@@ -151,6 +151,9 @@ function reserveErrorMessage(error: Error) {
   if (error instanceof ApiError && error.code === "SEAT_ALREADY_RESERVED") {
     return "이미 예매된 좌석입니다. 다른 좌석을 선택해 주세요.";
   }
+  if (error instanceof ApiError && error.code === "TICKET_NOT_OPEN") {
+    return "아직 예매 오픈 전입니다.";
+  }
   return "예매하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 }
 

@@ -4,6 +4,9 @@ import NextLink from "next/link";
 import { getConcerts } from "@/lib/api";
 import { GENRE_LABEL } from "@/lib/concert";
 
+// 요청에 no-store를 주는 방법은 axios가 Next.js의 내부 신호를 네트워크 에러로 바꿔 빌드가 실패해서 쓰지 않는다
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "공연 목록",
   description: "예매 가능한 공연을 확인하고 티켓팅을 연습해 보세요.",

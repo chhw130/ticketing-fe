@@ -19,6 +19,8 @@ import { getConcert, getSchedules } from "@/lib/api";
 import { GENRE_LABEL } from "@/lib/concert";
 import { formatDateTime } from "@/lib/schedule";
 
+export const dynamic = "force-dynamic";
+
 // 공연마다 검색 결과에 노출될 title/description을 만든다 (SEO)
 export async function generateMetadata({ params }: PageProps<"/concerts/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -36,7 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/concerts/[id]">):
   };
 }
 
-// cacheComponents 환경에서는 params가 요청 시점 데이터라 Suspense 안에서 꺼내야 한다
+// params를 Suspense 안에서 꺼내면 데이터를 기다리는 동안 껍데기와 "불러오는 중"을 먼저 보낼 수 있다
 export default function ConcertDetailPage({ params }: PageProps<"/concerts/[id]">) {
   return (
     <Container as="main" maxW="3xl" py="12">
@@ -86,8 +88,7 @@ async function ConcertDetail({ id }: { id: string }) {
 }
 
 // 회차 목록. 회차를 누르면 좌석 선택 화면(/schedules/[id])으로 간다
-// 오픈 여부는 여기서 계산하지 않는다: 캐시된 서버 컴포넌트에서 현재 시각을 쓰면 캐시된 시각으로 고정되기 때문.
-// 실시간 오픈 여부는 좌석 선택 화면이 API에서 받아 온다
+// 오픈 여부는 여기서 계산하지 않는다. 실시간 오픈 여부는 좌석 선택 화면이 API에서 받아 온다
 async function ScheduleList({ concertId }: { concertId: string }) {
   const schedules = await getSchedules(concertId);
 
