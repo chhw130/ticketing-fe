@@ -30,7 +30,7 @@ export function SeatMap({ scheduleId }: { scheduleId: string }) {
     );
   }
   if (error) {
-    // http.ts의 응답 인터셉터가 모든 에러를 ApiError로 바꿔 두어서 message를 바로 보여 줄 수 있다
+    // http.ts의 get/post가 모든 요청 에러를 ApiError로 바꿔 두어서 message를 바로 보여 줄 수 있다
     return (
       <Text mt="6" color="fg.error">
         {error.message}

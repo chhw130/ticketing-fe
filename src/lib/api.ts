@@ -8,15 +8,11 @@ import type { Schedule } from "./schedule";
 // 브라우저에서 부르는 실시간 데이터(좌석 현황)는 여기 두지 않고 lib/queries.ts(TanStack Query)에 둔다
 
 export async function getConcerts(): Promise<Concert[]> {
-  "use cache";
-  cacheLife("minutes"); // 1분마다 백그라운드에서 다시 가져온다 (ISR)
 
   return get<Concert[]>("/api/concerts");
 }
 
 export async function getConcert(id: string): Promise<Concert | null> {
-  "use cache";
-  cacheLife("minutes");
 
   return notFoundAs(get<Concert>(`/api/concerts/${id}`), null);
 }
@@ -24,8 +20,6 @@ export async function getConcert(id: string): Promise<Concert | null> {
 // 공연의 회차 목록 (공연 상세 페이지에서 서버 컴포넌트가 부른다)
 // 회차는 자주 바뀌지 않으니 공연과 같이 1분 캐시한다. 좌석 현황은 실시간이어야 해서 여기서 부르지 않는다
 export async function getSchedules(concertId: string): Promise<Schedule[]> {
-  "use cache";
-  cacheLife("minutes");
 
   return notFoundAs(get<Schedule[]>(`/api/concerts/${concertId}/schedules`), []);
 }
