@@ -97,7 +97,7 @@ export function enterQueue(scheduleId: string) {
   return post<QueueStatus>(`/api/schedules/${scheduleId}/queue`);
 }
 
-export function startPractice(params: { scheduleId: number; botCount: number; openAt: string | null }) {
+export function startPractice(params: { concertId?: number; botCount: number; openAt: string | null }) {
   return post<PracticeRound>("/api/practice-rounds", params);
 }
 

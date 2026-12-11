@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Box, Flex, Heading, HStack, LinkBox, LinkOverlay, Stack, Text } from "@chakra-ui/react";
+import { Badge, Box, Button, Flex, Heading, HStack, LinkBox, LinkOverlay, Stack, Text } from "@chakra-ui/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import NextLink from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -50,6 +50,9 @@ export function ConcertList() {
         )}
       </Flex>
       <ConcertFilter search={search} onChange={changeSearch} />
+      <Button asChild w="full" mt="4" colorPalette="blue">
+        <NextLink href="/practice/new">티켓팅 시뮬레이션하기 &rarr;</NextLink>
+      </Button>
 
       {data ? (
         // 응답이 빠르면 흐려지기 전에 바뀌도록 조금 늦게 흐리게 한다

@@ -6,6 +6,7 @@ import {
   Flex,
   Heading,
   HStack,
+  Link,
   LinkBox,
   LinkOverlay,
   Stack,
@@ -18,10 +19,10 @@ import { Suspense } from "react";
 import { BackLink } from "@/components/back-link";
 import { ConcertPoster } from "@/components/concert-poster";
 import { ServerLoadError } from "@/components/load-error";
+import { PracticeForm } from "@/components/practice-form";
 import { getConcert, getSchedules, toResult } from "@/lib/api";
 import { GENRE_LABEL, STATUS_COLOR, STATUS_LABEL } from "@/lib/concert";
 import { formatDateTime } from "@/lib/schedule";
-import { PracticeStart } from "./practice-start";
 
 export const dynamic = "force-dynamic";
 
@@ -96,6 +97,20 @@ async function ConcertDetail({ id }: { id: string }) {
           {concert.description}
         </Text>
       )}
+      <Box as="section" mt="10">
+        <Flex align="center" justify="space-between">
+          <Heading as="h2" size="lg">
+            봇과 연습하기
+          </Heading>
+          <Link asChild textStyle="sm" color="fg.muted">
+            <NextLink href="/practice">내 기록 &rarr;</NextLink>
+          </Link>
+        </Flex>
+        <Text mt="1" textStyle="sm" color="fg.muted">
+          빈 좌석 2,000석으로 새로 시작합니다. 예매가 열릴 시각을 정하고, 그 전에 티켓팅 페이지로 들어오세요.
+        </Text>
+        <PracticeForm concertId={concert.id} />
+      </Box>
       <ScheduleList concertId={id} />
     </Box>
   );
@@ -108,34 +123,31 @@ async function ScheduleList({ concertId }: { concertId: string }) {
   if (error) return <ServerLoadError message="회차를 불러오지 못했습니다." />;
 
   return (
-    <>
-      <Box as="section" mt="10">
-        <Heading as="h2" size="lg">
-          회차
-        </Heading>
-        {schedules.length === 0 ? (
-          <Text mt="3" textStyle="sm" color="fg.muted">
-            등록된 회차가 없습니다.
-          </Text>
-        ) : (
-          // separator: 항목 사이에 구분선을 넣는다 (Tailwind의 divide-y)
-          <Stack as="ul" mt="3" gap="0" borderWidth="1px" rounded="lg" separator={<Box borderTopWidth="1px" />}>
-            {schedules.map((schedule) => (
-              <LinkBox as="li" key={schedule.id} px="4" py="3" _hover={{ bg: "bg.muted" }}>
-                <Flex align="center" justify="space-between">
-                  <LinkOverlay asChild fontWeight="medium">
-                    <NextLink href={`/schedules/${schedule.id}`}>{formatDateTime(schedule.startAt)}</NextLink>
-                  </LinkOverlay>
-                  <Text textStyle="sm" color="fg.muted">
-                    예매 오픈 {formatDateTime(schedule.ticketOpenAt)} &rarr;
-                  </Text>
-                </Flex>
-              </LinkBox>
-            ))}
-          </Stack>
-        )}
-      </Box>
-      {schedules.length > 0 && <PracticeStart schedules={schedules} />}
-    </>
+    <Box as="section" mt="10">
+      <Heading as="h2" size="lg">
+        회차
+      </Heading>
+      {schedules.length === 0 ? (
+        <Text mt="3" textStyle="sm" color="fg.muted">
+          등록된 회차가 없습니다.
+        </Text>
+      ) : (
+        // separator: 항목 사이에 구분선을 넣는다 (Tailwind의 divide-y)
+        <Stack as="ul" mt="3" gap="0" borderWidth="1px" rounded="lg" separator={<Box borderTopWidth="1px" />}>
+          {schedules.map((schedule) => (
+            <LinkBox as="li" key={schedule.id} px="4" py="3" _hover={{ bg: "bg.muted" }}>
+              <Flex align="center" justify="space-between">
+                <LinkOverlay asChild fontWeight="medium">
+                  <NextLink href={`/schedules/${schedule.id}`}>{formatDateTime(schedule.startAt)}</NextLink>
+                </LinkOverlay>
+                <Text textStyle="sm" color="fg.muted">
+                  예매 오픈 {formatDateTime(schedule.ticketOpenAt)} &rarr;
+                </Text>
+              </Flex>
+            </LinkBox>
+          ))}
+        </Stack>
+      )}
+    </Box>
   );
 }

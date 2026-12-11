@@ -1,18 +1,16 @@
 "use client";
 
-import { Box, Button, Flex, Heading, Input, Link, NativeSelect, SegmentGroup, Text } from "@chakra-ui/react";
+import { Button, Flex, Input, SegmentGroup, Text } from "@chakra-ui/react";
 import { useMutation } from "@tanstack/react-query";
-import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ApiError } from "@/lib/http";
 import { BOT_COUNTS, DEFAULT_BOT_COUNT } from "@/lib/practice";
 import { startPractice } from "@/lib/queries";
-import { formatDateTime, type Schedule } from "@/lib/schedule";
 
-export function PracticeStart({ schedules }: { schedules: Schedule[] }) {
+// concertId가 없으면 서버가 공연을 무작위로 정한다
+export function PracticeForm({ concertId }: { concertId?: number }) {
   const router = useRouter();
-  const [scheduleId, setScheduleId] = useState(schedules[0].id);
   const [botCount, setBotCount] = useState(DEFAULT_BOT_COUNT);
   const [openAt, setOpenAt] = useState<string | null>(null); // null이면 30초 뒤
   const practice = useMutation({
@@ -23,33 +21,8 @@ export function PracticeStart({ schedules }: { schedules: Schedule[] }) {
   const starting = practice.isPending || practice.isSuccess;
 
   return (
-    <Box as="section" mt="10">
-      <Flex align="center" justify="space-between">
-        <Heading as="h2" size="lg">
-          봇과 연습하기
-        </Heading>
-        <Link asChild textStyle="sm" color="fg.muted">
-          <NextLink href="/practice">내 기록 &rarr;</NextLink>
-        </Link>
-      </Flex>
-      <Text mt="1" textStyle="sm" color="fg.muted">
-        빈 좌석 2,000석으로 새로 시작합니다. 예매가 열릴 시각을 정하고, 그 전에 티켓팅 페이지로 들어오세요.
-      </Text>
+    <>
       <Flex mt="3" wrap="wrap" align="center" gap="3" borderWidth="1px" rounded="lg" p="4">
-        <NativeSelect.Root size="sm" w="auto" disabled={starting}>
-          <NativeSelect.Field
-            aria-label="연습할 회차"
-            value={scheduleId}
-            onChange={(e) => setScheduleId(Number(e.currentTarget.value))}
-          >
-            {schedules.map((schedule) => (
-              <option key={schedule.id} value={schedule.id}>
-                {formatDateTime(schedule.startAt)}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
         <SegmentGroup.Root
           size="sm"
           aria-label="봇 수"
@@ -86,7 +59,13 @@ export function PracticeStart({ schedules }: { schedules: Schedule[] }) {
             disabled={starting}
           />
         )}
-        <Button size="sm" ms="auto" disabled={openAt === ""} loading={starting} onClick={() => practice.mutate({ scheduleId, botCount, openAt })}>
+        <Button
+          size="sm"
+          ms="auto"
+          disabled={openAt === ""}
+          loading={starting}
+          onClick={() => practice.mutate({ concertId, botCount, openAt })}
+        >
           {openAt === null ? "연습 시작" : "예약하기"}
         </Button>
       </Flex>
@@ -97,7 +76,7 @@ export function PracticeStart({ schedules }: { schedules: Schedule[] }) {
             : practice.error.message}
         </Text>
       )}
-    </Box>
+    </>
   );
 }
 
