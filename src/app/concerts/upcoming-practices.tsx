@@ -4,15 +4,19 @@ import { Badge, Box, Flex, Heading, Link, LinkBox, LinkOverlay, Stack, Text } fr
 import { useQuery } from "@tanstack/react-query";
 import NextLink from "next/link";
 import { useEffect, useState } from "react";
+import { LoadError } from "@/components/load-error";
 import { upcomingPracticesQuery } from "@/lib/queries";
 import { formatDateTime, formatRemaining } from "@/lib/schedule";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function UpcomingPractices() {
-  const { data, dataUpdatedAt } = useQuery(upcomingPracticesQuery());
+  const { data, dataUpdatedAt, isError, isFetching, refetch } = useQuery(upcomingPracticesQuery());
 
-  // 공연 목록이 주인공인 페이지라, 예약한 연습이 없거나 불러오지 못하면 아무것도 보여 주지 않는다
+  if (!data && isError) {
+    return <LoadError message="오픈 예정 목록을 불러오지 못했습니다." onRetry={refetch} retrying={isFetching} />;
+  }
+  // 공연 목록이 주인공인 페이지라, 예약한 연습이 없으면 아무것도 보여 주지 않는다
   if (!data || data.length === 0) return null;
 
   return (

@@ -1,12 +1,24 @@
 import { Button, HStack, Input } from "@chakra-ui/react";
-import Form from "next/form";
 import NextLink from "next/link";
+import type { SubmitEvent } from "react";
 import { type ConcertSearch, type ConcertStatus, concertsHref, STATUS_LABEL } from "@/lib/concert";
 
 const STATUSES: (ConcertStatus | undefined)[] = [undefined, "ONGOING", "UPCOMING", "ENDED"];
 
 // 조건은 모두 주소(?status=&title=)에 담는다. 새로고침이나 공유를 해도 같은 결과가 나온다
-export function ConcertFilter({ status, title }: ConcertSearch) {
+export function ConcertFilter({
+  search: { status, title },
+  onChange,
+}: {
+  search: ConcertSearch;
+  onChange: (next: ConcertSearch) => void;
+}) {
+  const submitTitle = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const value = String(new FormData(event.currentTarget).get("title")).trim();
+    onChange({ status, title: value || undefined, page: 1 });
+  };
+
   return (
     <HStack wrap="wrap" justify="space-between" gap="3">
       <HStack as="nav" aria-label="공연상태" gap="1">
@@ -14,6 +26,11 @@ export function ConcertFilter({ status, title }: ConcertSearch) {
           <Button key={value ?? "ALL"} asChild size="sm" variant={value === status ? "solid" : "ghost"}>
             <NextLink
               href={concertsHref({ status: value, title, page: 1 })}
+              prefetch={false}
+              onNavigate={(event) => {
+                event.preventDefault();
+                onChange({ status: value, title, page: 1 });
+              }}
               aria-current={value === status ? "page" : undefined}
             >
               {value ? STATUS_LABEL[value] : "전체"}
@@ -21,9 +38,8 @@ export function ConcertFilter({ status, title }: ConcertSearch) {
           </Button>
         ))}
       </HStack>
-      <Form action="/concerts">
+      <form action="/concerts" onSubmit={submitTitle}>
         <HStack>
-          {status && <input type="hidden" name="status" value={status} />}
           {/* 주소가 바뀌면 입력값도 새로 채우도록 key를 준다 */}
           <Input
             key={title ?? ""}
@@ -40,7 +56,7 @@ export function ConcertFilter({ status, title }: ConcertSearch) {
             검색
           </Button>
         </HStack>
-      </Form>
+      </form>
     </HStack>
   );
 }

@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import type { Concert, ConcertSearch, Page } from "./concert";
 import { del, get, post } from "./http";
 import type { PracticeResult, PracticeRound, UpcomingPractice } from "./practice";
 import type { QueueStatus } from "./queue";
@@ -7,6 +8,15 @@ import type { ScheduleSections, SeatHold, SectionSeats } from "./schedule";
 // TanStack Query 조회 정의 모음 (클라이언트 컴포넌트용).
 // queryOptions로 key와 함수를 한 곳에 묶어 두면, useQuery·invalidateQueries 등 어디서든 같은 key를 쓰게 된다.
 // key는 배열이라 앞부분만 맞춰도 묶어서 무효화할 수 있다: ["schedules", id] → 그 회차의 모든 데이터
+
+export function concertsQuery(search: ConcertSearch) {
+  return queryOptions({
+    queryKey: ["concerts", search],
+    queryFn: ({ signal }) => get<Page<Concert>>("/api/concerts", { params: search, signal }),
+    // 서버에서 채워 보낸 첫 화면을 브라우저가 곧바로 다시 요청하지 않게 한다
+    staleTime: 10_000,
+  });
+}
 
 export const scheduleKeys = {
   all: ["schedules"] as const,

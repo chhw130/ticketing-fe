@@ -5,7 +5,15 @@ import { type ConcertSearch, concertsHref } from "@/lib/concert";
 
 const VISIBLE_PAGES = 5;
 
-export function ConcertPagination({ search, totalPages }: { search: ConcertSearch; totalPages: number }) {
+export function ConcertPagination({
+  search,
+  totalPages,
+  onChange,
+}: {
+  search: ConcertSearch;
+  totalPages: number;
+  onChange: (next: ConcertSearch) => void;
+}) {
   if (totalPages <= 1) return null;
 
   const { page } = search;
@@ -14,15 +22,22 @@ export function ConcertPagination({ search, totalPages }: { search: ConcertSearc
 
   return (
     <HStack as="nav" aria-label="페이지" mt="8" justify="center" gap="1">
-      <PageLink search={search} page={page - 1} disabled={page <= 1} label="이전 페이지">
+      <PageLink search={search} onChange={onChange} page={page - 1} disabled={page <= 1} label="이전 페이지">
         &larr;
       </PageLink>
       {pages.map((number) => (
-        <PageLink key={number} search={search} page={number} current={number === page} label={`${number}페이지`}>
+        <PageLink
+          key={number}
+          search={search}
+          onChange={onChange}
+          page={number}
+          current={number === page}
+          label={`${number}페이지`}
+        >
           {number}
         </PageLink>
       ))}
-      <PageLink search={search} page={page + 1} disabled={page >= totalPages} label="다음 페이지">
+      <PageLink search={search} onChange={onChange} page={page + 1} disabled={page >= totalPages} label="다음 페이지">
         &rarr;
       </PageLink>
     </HStack>
@@ -32,6 +47,7 @@ export function ConcertPagination({ search, totalPages }: { search: ConcertSearc
 function PageLink({
   search,
   page,
+  onChange,
   label,
   current = false,
   disabled = false,
@@ -39,6 +55,7 @@ function PageLink({
 }: {
   search: ConcertSearch;
   page: number;
+  onChange: (next: ConcertSearch) => void;
   label: string;
   current?: boolean;
   disabled?: boolean;
@@ -53,7 +70,16 @@ function PageLink({
   }
   return (
     <Button asChild size="sm" variant={current ? "solid" : "ghost"}>
-      <NextLink href={concertsHref({ ...search, page })} aria-label={label} aria-current={current ? "page" : undefined}>
+      <NextLink
+        href={concertsHref({ ...search, page })}
+        prefetch={false}
+        onNavigate={(event) => {
+          event.preventDefault();
+          onChange({ ...search, page });
+        }}
+        aria-label={label}
+        aria-current={current ? "page" : undefined}
+      >
         {children}
       </NextLink>
     </Button>

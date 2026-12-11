@@ -17,7 +17,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BackLink } from "@/components/back-link";
 import { ConcertPoster } from "@/components/concert-poster";
-import { getConcert, getSchedules } from "@/lib/api";
+import { ServerLoadError } from "@/components/load-error";
+import { getConcert, getSchedules, toResult } from "@/lib/api";
 import { GENRE_LABEL, STATUS_COLOR, STATUS_LABEL } from "@/lib/concert";
 import { formatDateTime } from "@/lib/schedule";
 import { PracticeStart } from "./practice-start";
@@ -27,8 +28,9 @@ export const dynamic = "force-dynamic";
 // 공연마다 검색 결과에 노출될 title/description을 만든다 (SEO)
 export async function generateMetadata({ params }: PageProps<"/concerts/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const concert = await getConcert(id);
+  const { data: concert, error } = await toResult(getConcert(id));
 
+  if (error) return { title: "공연 상세" };
   if (!concert) {
     return { title: "공연을 찾을 수 없습니다" };
   }
@@ -56,7 +58,8 @@ export default function ConcertDetailPage({ params }: PageProps<"/concerts/[id]"
 }
 
 async function ConcertDetail({ id }: { id: string }) {
-  const concert = await getConcert(id);
+  const { data: concert, error } = await toResult(getConcert(id));
+  if (error) return <ServerLoadError message="공연 정보를 불러오지 못했습니다." />;
   if (!concert) {
     notFound();
   }
@@ -101,7 +104,8 @@ async function ConcertDetail({ id }: { id: string }) {
 // 회차 목록. 회차를 누르면 좌석 선택 화면(/schedules/[id])으로 간다
 // 오픈 여부는 여기서 계산하지 않는다. 실시간 오픈 여부는 좌석 선택 화면이 API에서 받아 온다
 async function ScheduleList({ concertId }: { concertId: string }) {
-  const schedules = await getSchedules(concertId);
+  const { data: schedules, error } = await toResult(getSchedules(concertId));
+  if (error) return <ServerLoadError message="회차를 불러오지 못했습니다." />;
 
   return (
     <>
