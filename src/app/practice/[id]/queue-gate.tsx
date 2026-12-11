@@ -2,7 +2,6 @@
 
 import { Box, Button, Text } from "@chakra-ui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import NextLink from "next/link";
 import { type ReactNode, useState } from "react";
 import { Countdown } from "@/components/countdown";
 import { enterQueue, queueKey, queueStatusQuery, sectionsQuery } from "@/lib/queries";
@@ -10,15 +9,7 @@ import { formatDateTime } from "@/lib/schedule";
 import { useQueueStream } from "./use-queue-stream";
 
 /** 대기열을 통과한 동안에만 children을 보여 준다. */
-export function QueueGate({
-  scheduleId,
-  resultHref,
-  children,
-}: {
-  scheduleId: string;
-  resultHref: string;
-  children: ReactNode;
-}) {
+export function QueueGate({ scheduleId, children }: { scheduleId: string; children: ReactNode }) {
   const queryClient = useQueryClient();
   const { data: queue, dataUpdatedAt, error } = useQuery(queueStatusQuery(scheduleId));
   const [entered, setEntered] = useState(false);
@@ -58,7 +49,6 @@ export function QueueGate({
         scheduleId={scheduleId}
         position={queue.position}
         waitingCount={queue.waitingCount}
-        resultHref={resultHref}
       />
     );
   }
@@ -78,30 +68,12 @@ function WaitingCard({
   scheduleId,
   position,
   waitingCount,
-  resultHref,
 }: {
   scheduleId: string;
   position: number;
   waitingCount: number;
-  resultHref: string;
 }) {
-  const { soldOut, disconnected } = useQueueStream(scheduleId);
-
-  if (soldOut) {
-    return (
-      <Box mt="6" borderWidth="1px" rounded="lg" px="4" py="10" textAlign="center">
-        <Text role="status" textStyle="4xl" fontWeight="bold">
-          매진
-        </Text>
-        <Text mt="2" textStyle="sm" color="fg.muted">
-          {position.toLocaleString("ko-KR")}번째로 기다리는 동안 모든 좌석이 팔렸습니다.
-        </Text>
-        <Button asChild mt="6" size="lg" w="full" maxW="xs">
-          <NextLink href={resultHref}>결과 보기</NextLink>
-        </Button>
-      </Box>
-    );
-  }
+  const { disconnected } = useQueueStream(scheduleId);
 
   return (
     <Box mt="6" borderWidth="1px" rounded="lg" py="10" textAlign="center">
