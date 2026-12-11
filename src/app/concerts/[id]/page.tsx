@@ -5,6 +5,7 @@ import {
   DataList,
   Flex,
   Heading,
+  HStack,
   LinkBox,
   LinkOverlay,
   Stack,
@@ -15,8 +16,9 @@ import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BackLink } from "@/components/back-link";
+import { ConcertPoster } from "@/components/concert-poster";
 import { getConcert, getSchedules } from "@/lib/api";
-import { GENRE_LABEL } from "@/lib/concert";
+import { GENRE_LABEL, STATUS_COLOR, STATUS_LABEL } from "@/lib/concert";
 import { formatDateTime } from "@/lib/schedule";
 import { PracticeStart } from "./practice-start";
 
@@ -61,15 +63,23 @@ async function ConcertDetail({ id }: { id: string }) {
 
   return (
     <Box as="article" mt="6">
-      <Badge variant="subtle">{GENRE_LABEL[concert.genre]}</Badge>
-      <Heading as="h1" size="3xl" mt="1">
-        {concert.title}
-      </Heading>
+      <Flex gap="6">
+        {concert.posterUrl && <ConcertPoster url={concert.posterUrl} width={144} />}
+        <Box minW="0">
+          <HStack gap="1">
+            <Badge colorPalette={STATUS_COLOR[concert.status]}>{STATUS_LABEL[concert.status]}</Badge>
+            <Badge variant="subtle">{GENRE_LABEL[concert.genre]}</Badge>
+          </HStack>
+          <Heading as="h1" size="3xl" mt="1">
+            {concert.title}
+          </Heading>
+        </Box>
+      </Flex>
       {/* DataList: <dl><dt><dd> 구조를 그려 주는 컴포넌트 */}
       <DataList.Root orientation="horizontal" mt="6" size="sm">
         <DataList.Item>
           <DataList.ItemLabel minW="20">장소</DataList.ItemLabel>
-          <DataList.ItemValue>{concert.venue}</DataList.ItemValue>
+          <DataList.ItemValue>{[concert.area, concert.venue].filter(Boolean).join(" ")}</DataList.ItemValue>
         </DataList.Item>
         <DataList.Item>
           <DataList.ItemLabel minW="20">기간</DataList.ItemLabel>

@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  images: {
+    // KOPIS 공연 포스터
+    remotePatterns: [new URL("https://kopis.or.kr/upload/**")],
+  },
   experimental: {
     // Chakra는 컴포넌트가 아주 많은 패키지라, 실제로 import한 것만 번들에 넣도록 한다
     optimizePackageImports: ["@chakra-ui/react"],

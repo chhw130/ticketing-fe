@@ -1,11 +1,11 @@
-import type { Concert } from "./concert";
+import type { Concert, ConcertSearch, Page } from "./concert";
 import { ApiError, get } from "./http";
 import type { Schedule } from "./schedule";
 
 // 서버 컴포넌트 전용 조회 함수 (SEO가 필요한 공연 목록/상세).
 
-export async function getConcerts(): Promise<Concert[]> {
-  return get<Concert[]>("/api/concerts");
+export async function getConcerts(search: ConcertSearch): Promise<Page<Concert>> {
+  return get<Page<Concert>>("/api/concerts", { params: search });
 }
 
 export async function getConcert(id: string): Promise<Concert | null> {
