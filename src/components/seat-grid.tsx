@@ -39,7 +39,7 @@ export function SeatGrid({
                 <SeatButton
                   key={seat.seatId}
                   seat={seat}
-                  disabled={disabled || seat.status === "SOLD"}
+                  disabled={disabled || seat.status !== "AVAILABLE"}
                   selected={seat.seatId === selectedSeatId && seat.status === "AVAILABLE"}
                   onSelect={() => onSelect(seat)}
                 />
@@ -64,6 +64,7 @@ function SeatButton({
   onSelect: () => void;
 }) {
   const sold = seat.status === "SOLD";
+  const held = seat.status === "HELD";
 
   return (
     <chakra.button
@@ -71,7 +72,7 @@ function SeatButton({
       disabled={disabled}
       onClick={onSelect}
       aria-pressed={selected}
-      aria-label={`${formatSeat(seat)} ${sold ? "판매 완료" : formatPrice(seat.price)}`}
+      aria-label={`${formatSeat(seat)} ${sold ? "판매 완료" : held ? "다른 사람이 선택 중" : formatPrice(seat.price)}`}
       colorPalette={GRADE_COLOR[seat.grade]}
       h="8"
       rounded="sm"
@@ -83,11 +84,11 @@ function SeatButton({
       _hover={{ bg: "colorPalette.emphasized" }}
       _disabled={{
         cursor: "not-allowed",
-        bg: sold ? "gray.subtle" : "bg.muted",
-        color: "fg.subtle",
+        bg: held ? "gray.emphasized" : sold ? "gray.subtle" : "bg.muted",
+        color: held ? "fg.muted" : "fg.subtle",
         textDecoration: sold ? "line-through" : undefined,
       }}
-      _pressed={{ outline: "2px solid", outlineColor: "fg", outlineOffset: "2px" }}
+      _pressed={{ outline: "2px solid", outlineColor: "fg", outlineOffset: "2px", _hover: { bg: "colorPalette.solid" } }}
     >
       {seat.seatNumber}
     </chakra.button>

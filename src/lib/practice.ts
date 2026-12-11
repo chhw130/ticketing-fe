@@ -14,6 +14,7 @@ export type PracticeResult = PracticeRound & {
   concertTitle: string;
   status: "SCHEDULED" | "IN_PROGRESS" | "SUCCESS" | "FAILED";
   totalSeats: number;
+  queue: { rank: number; elapsedMs: number } | null; // 줄을 섰을 때만 있다
   reserved: {
     grade: SeatGrade;
     sectionNo: number;
@@ -24,7 +25,8 @@ export type PracticeResult = PracticeRound & {
   } | null;
 };
 
-export const BOT_COUNTS = [100, 300, 500];
+export const BOT_COUNTS = [1000, 5000, 10000];
+export const DEFAULT_BOT_COUNT = 5000;
 
 export const RESULT_LABEL: Record<PracticeResult["status"], string> = {
   SCHEDULED: "오픈 예정",

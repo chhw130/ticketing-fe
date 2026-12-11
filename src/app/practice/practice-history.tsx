@@ -38,7 +38,7 @@ export function PracticeHistory() {
                 </LinkOverlay>
               </HStack>
               <Text mt="1" textStyle="sm" color="fg.muted">
-                {formatDateTime(result.ticketOpenAt)} · 봇 {result.botCount}명
+                {formatDateTime(result.ticketOpenAt)} · 봇 {result.botCount.toLocaleString("ko-KR")}명
               </Text>
             </Box>
             {result.reserved && (

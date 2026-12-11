@@ -36,7 +36,10 @@ export function PracticeResultView({ id }: { id: string }) {
           ["예매 순서", `${data.totalSeats.toLocaleString("ko-KR")}석 중 ${reserved.order}번째`],
         ]
       : []),
-    ["경쟁한 봇", `${data.botCount}명`],
+    ...(data.queue
+      ? [["대기 순번", `${data.queue.rank.toLocaleString("ko-KR")}번째 (오픈 ${formatElapsed(data.queue.elapsedMs)} 뒤 줄 섬)`]]
+      : []),
+    ["경쟁한 봇", `${data.botCount.toLocaleString("ko-KR")}명`],
     ["오픈 시각", formatDateTime(data.ticketOpenAt)],
   ];
 

@@ -9,7 +9,7 @@ export type Schedule = {
 export type SeatGrade = "VIP" | "S" | "A" | "B";
 
 // 백엔드 SeatDisplayStatus. DB에 저장된 값이 아니라 서버가 예매 기록으로 계산해 준 값이다
-export type SeatStatus = "AVAILABLE" | "SOLD";
+export type SeatStatus = "AVAILABLE" | "HELD" | "SOLD";
 
 // 백엔드 SeatStatusResponse
 export type Seat = {
@@ -25,6 +25,9 @@ export type Seat = {
 export type SectionSeats = {
   seats: Seat[];
 };
+
+// 백엔드 SeatHoldResponse
+export type SeatHold = Omit<Seat, "status"> & { remainingMs: number };
 
 // 백엔드 SectionStatusResponse. 한 구역에 여러 등급이 섞여 있으면 등급마다 한 줄씩 온다
 export type SectionStatus = {

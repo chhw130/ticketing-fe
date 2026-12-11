@@ -1,7 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
-import { get, post } from "./http";
+import { del, get, post } from "./http";
 import type { PracticeResult, PracticeRound } from "./practice";
-import type { ScheduleSections, SectionSeats } from "./schedule";
+import type { QueueStatus } from "./queue";
+import type { ScheduleSections, SeatHold, SectionSeats } from "./schedule";
 
 // TanStack Query 조회 정의 모음 (클라이언트 컴포넌트용).
 // queryOptions로 key와 함수를 한 곳에 묶어 두면, useQuery·invalidateQueries 등 어디서든 같은 key를 쓰게 된다.
@@ -46,9 +47,47 @@ export function sectionSeatsQuery(scheduleId: string, sectionNo: number) {
   });
 }
 
+export const holdKey = (scheduleId: string) => ["hold", scheduleId] as const;
+
+// 내가 선점한 좌석. 없으면 null
+export function holdQuery(scheduleId: string) {
+  return queryOptions({
+    queryKey: holdKey(scheduleId),
+    queryFn: ({ signal }) =>
+      get<SeatHold | null>(`/api/schedules/${scheduleId}/hold`, { signal, fetchOptions: { cache: "no-store" } }),
+    // 선점 시간이 끝나는 순간에 다시 확인한다
+    refetchInterval: ({ state: { data } }) => (data ? data.remainingMs + 100 : false),
+  });
+}
+
+export function holdSeat(seatId: number) {
+  return post<SeatHold>(`/api/seats/${seatId}/hold`);
+}
+
+export function releaseSeat(seatId: number) {
+  return del(`/api/seats/${seatId}/hold`);
+}
+
 // 예매 id를 돌려준다
 export function reserveSeat(seatId: number) {
   return post<number>(`/api/seats/${seatId}/reservations`);
+}
+
+// 예매 후 좌석을 무효화할 때 함께 갱신되지 않도록 scheduleKeys와 분리한다
+export const queueKey = (scheduleId: string) => ["queue", scheduleId] as const;
+
+export function queueStatusQuery(scheduleId: string) {
+  return queryOptions({
+    queryKey: queueKey(scheduleId),
+    queryFn: ({ signal }) =>
+      get<QueueStatus>(`/api/schedules/${scheduleId}/queue`, { signal, fetchOptions: { cache: "no-store" } }),
+    // 대기 중에는 SSE로 받고(useQueueStream), 입장하면 시간이 끝나는 순간에 다시 확인한다
+    refetchInterval: ({ state: { data } }) => (data?.state === "ADMITTED" ? data.remainingMs + 100 : false),
+  });
+}
+
+export function enterQueue(scheduleId: string) {
+  return post<QueueStatus>(`/api/schedules/${scheduleId}/queue`);
 }
 
 export function startPractice(params: { scheduleId: number; botCount: number; openAt: string | null }) {

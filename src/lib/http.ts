@@ -35,6 +35,7 @@ export const http = axios.create({
 async function unwrap<T>(request: Promise<AxiosResponse<ApiResult<T>>>): Promise<T> {
   try {
     const res = await request;
+    if (res.status === 204) return undefined as T;
     return res.data.data; // 앞의 data는 axios의 응답 본문, 뒤의 data는 ApiResult의 data
   } catch (e) {
     throw axios.isAxiosError<ErrorResponse>(e) ? toApiError(e) : e;
@@ -51,6 +52,10 @@ function toApiError(error: AxiosError<ErrorResponse>): ApiError {
 
 export function get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
   return unwrap(http.get<ApiResult<T>>(url, config));
+}
+
+export function del(url: string): Promise<void> {
+  return unwrap(http.delete<ApiResult<void>>(url));
 }
 
 export function post<T>(url: string, body?: unknown): Promise<T> {

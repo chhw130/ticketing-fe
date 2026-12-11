@@ -6,14 +6,14 @@ import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ApiError } from "@/lib/http";
-import { BOT_COUNTS } from "@/lib/practice";
+import { BOT_COUNTS, DEFAULT_BOT_COUNT } from "@/lib/practice";
 import { startPractice } from "@/lib/queries";
 import { formatDateTime, type Schedule } from "@/lib/schedule";
 
 export function PracticeStart({ schedules }: { schedules: Schedule[] }) {
   const router = useRouter();
   const [scheduleId, setScheduleId] = useState(schedules[0].id);
-  const [botCount, setBotCount] = useState(BOT_COUNTS[0]);
+  const [botCount, setBotCount] = useState(DEFAULT_BOT_COUNT);
   const [openAt, setOpenAt] = useState<string | null>(null); // null이면 30초 뒤
   const practice = useMutation({
     mutationFn: startPractice,
@@ -58,7 +58,7 @@ export function PracticeStart({ schedules }: { schedules: Schedule[] }) {
           disabled={starting}
         >
           <SegmentGroup.Indicator />
-          <SegmentGroup.Items items={BOT_COUNTS.map((n) => ({ value: String(n), label: `봇 ${n}명` }))} />
+          <SegmentGroup.Items items={BOT_COUNTS.map((n) => ({ value: String(n), label: `봇 ${n.toLocaleString("ko-KR")}명` }))} />
         </SegmentGroup.Root>
         <SegmentGroup.Root
           size="sm"
