@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import NextLink from "next/link";
 import { getConcerts } from "@/lib/api";
 import { GENRE_LABEL } from "@/lib/concert";
+import { UpcomingPractices } from "./upcoming-practices";
 
 // 요청에 no-store를 주는 방법은 axios가 Next.js의 내부 신호를 네트워크 에러로 바꿔 빌드가 실패해서 쓰지 않는다
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export default async function ConcertsPage() {
 
   return (
     <Container as="main" maxW="3xl" py="12">
+      <UpcomingPractices />
       <Heading as="h1" size="2xl" mb="8">
         공연 목록
       </Heading>

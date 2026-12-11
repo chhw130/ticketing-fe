@@ -2,23 +2,19 @@
 
 import { Box, Button, Text } from "@chakra-ui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { Countdown } from "@/components/countdown";
 import { enterQueue, queueKey, queueStatusQuery, sectionsQuery } from "@/lib/queries";
 import { formatDateTime } from "@/lib/schedule";
 import { useQueueStream } from "./use-queue-stream";
 
-/** 대기열을 통과한 동안에만 children을 보여 준다. */
+/** 대기열을 통과한 뒤에 children을 보여 준다. */
 export function QueueGate({ scheduleId, children }: { scheduleId: string; children: ReactNode }) {
   const queryClient = useQueryClient();
-  const { data: queue, dataUpdatedAt, error } = useQuery(queueStatusQuery(scheduleId));
-  const [entered, setEntered] = useState(false);
+  const { data: queue, error } = useQuery(queueStatusQuery(scheduleId));
   const enter = useMutation({
     mutationFn: () => enterQueue(scheduleId),
-    onSuccess: (status) => {
-      setEntered(true);
-      queryClient.setQueryData(queueKey(scheduleId), status);
-    },
+    onSuccess: (status) => queryClient.setQueryData(queueKey(scheduleId), status),
   });
 
   if (!queue) {
@@ -29,19 +25,7 @@ export function QueueGate({ scheduleId, children }: { scheduleId: string; childr
     );
   }
 
-  if (queue.state === "ADMITTED") {
-    return (
-      <>
-        <Box mt="6" rounded="lg" bg="bg.muted" py="3" textAlign="center">
-          <Text textStyle="sm" color="fg.muted">
-            입장했습니다. 남은 예매 시간
-          </Text>
-          <Countdown openAtMs={dataUpdatedAt + queue.remainingMs} />
-        </Box>
-        {children}
-      </>
-    );
-  }
+  if (queue.state === "ADMITTED") return children;
 
   if (queue.state === "WAITING") {
     return (
@@ -56,7 +40,6 @@ export function QueueGate({ scheduleId, children }: { scheduleId: string; childr
   return (
     <EntryCard
       scheduleId={scheduleId}
-      expired={entered}
       entering={enter.isPending}
       error={enter.error}
       onEnter={() => enter.mutate()}
@@ -97,13 +80,11 @@ function WaitingCard({
 
 function EntryCard({
   scheduleId,
-  expired,
   entering,
   error,
   onEnter,
 }: {
   scheduleId: string;
-  expired: boolean;
   entering: boolean;
   error: Error | null;
   onEnter: () => void;
@@ -136,12 +117,10 @@ function EntryCard({
       <Button mt="6" size="lg" w="full" maxW="xs" disabled={!data.open} loading={entering} onClick={onEnter}>
         예매하기
       </Button>
-      <Text mt="3" textStyle="sm" color={error || expired ? "fg.error" : "fg.muted"} role="status">
+      <Text mt="3" textStyle="sm" color={error ? "fg.error" : "fg.muted"} role="status">
         {error
           ? error.message
-          : expired
-            ? "입장 시간이 끝났습니다. 다시 줄을 서 주세요."
-            : "오픈하면 버튼이 켜집니다. 누른 순서대로 줄을 섭니다."}
+          : "오픈하면 버튼이 켜집니다. 누른 순서대로 줄을 섭니다."}
       </Text>
     </Box>
   );

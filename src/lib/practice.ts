@@ -8,6 +8,12 @@ export type PracticeRound = {
   botCount: number;
 };
 
+// 백엔드 UpcomingPracticeResponse (GET /api/practice-rounds/upcoming)
+export type UpcomingPractice = Omit<PracticeRound, "scheduleId"> & {
+  concertTitle: string;
+  millisUntilOpen: number;
+};
+
 // 백엔드 PracticeResultResponse
 export type PracticeResult = PracticeRound & {
   concertId: number;

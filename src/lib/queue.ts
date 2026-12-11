@@ -2,4 +2,4 @@
 export type QueueStatus =
   | { state: "NOT_ENTERED" }
   | { state: "WAITING"; position: number; waitingCount: number }
-  | { state: "ADMITTED"; remainingMs: number };
+  | { state: "ADMITTED" };

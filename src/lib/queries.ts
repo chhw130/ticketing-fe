@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { del, get, post } from "./http";
-import type { PracticeResult, PracticeRound } from "./practice";
+import type { PracticeResult, PracticeRound, UpcomingPractice } from "./practice";
 import type { QueueStatus } from "./queue";
 import type { ScheduleSections, SeatHold, SectionSeats } from "./schedule";
 
@@ -76,13 +76,12 @@ export function reserveSeat(seatId: number) {
 // 예매 후 좌석을 무효화할 때 함께 갱신되지 않도록 scheduleKeys와 분리한다
 export const queueKey = (scheduleId: string) => ["queue", scheduleId] as const;
 
+// 대기 중에는 SSE(useQueueStream)가 이 캐시를 갱신한다
 export function queueStatusQuery(scheduleId: string) {
   return queryOptions({
     queryKey: queueKey(scheduleId),
     queryFn: ({ signal }) =>
       get<QueueStatus>(`/api/schedules/${scheduleId}/queue`, { signal, fetchOptions: { cache: "no-store" } }),
-    // 대기 중에는 SSE로 받고(useQueueStream), 입장하면 시간이 끝나는 순간에 다시 확인한다
-    refetchInterval: ({ state: { data } }) => (data?.state === "ADMITTED" ? data.remainingMs + 100 : false),
   });
 }
 
@@ -96,6 +95,7 @@ export function startPractice(params: { scheduleId: number; botCount: number; op
 
 export const practiceKeys = {
   all: ["practice-rounds"] as const,
+  upcoming: () => [...practiceKeys.all, "upcoming"] as const,
   detail: (id: string) => [...practiceKeys.all, id] as const,
 };
 
@@ -103,6 +103,16 @@ export function practiceResultsQuery() {
   return queryOptions({
     queryKey: practiceKeys.all,
     queryFn: ({ signal }) => get<PracticeResult[]>("/api/practice-rounds", { signal }),
+  });
+}
+
+export function upcomingPracticesQuery() {
+  return queryOptions({
+    queryKey: practiceKeys.upcoming(),
+    queryFn: ({ signal }) =>
+      get<UpcomingPractice[]>("/api/practice-rounds/upcoming", { signal, fetchOptions: { cache: "no-store" } }),
+    // 막 열린 연습이 창을 다시 볼 때 목록에서 사라지면 들어갈 수 없다
+    refetchOnWindowFocus: false,
   });
 }
 

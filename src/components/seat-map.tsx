@@ -10,7 +10,6 @@ import {
   holdKey,
   holdQuery,
   holdSeat,
-  queueKey,
   releaseSeat,
   reserveSeat,
   scheduleKeys,
@@ -35,12 +34,10 @@ export function SeatMap({
   const { data, dataUpdatedAt, error } = useQuery(sectionsQuery(scheduleId));
   const [pickedSectionNo, setPickedSectionNo] = useState<number | null>(null);
   const [pickedSeatId, setPickedSeatId] = useState<number | null>(null);
-  const { data: held, dataUpdatedAt: heldAt, error: heldError } = useQuery(holdQuery(scheduleId));
+  const { data: held, error: heldError } = useQuery(holdQuery(scheduleId));
   const [checkingOut, setCheckingOut] = useState(false);
 
   const refreshSeats = () => queryClient.invalidateQueries({ queryKey: scheduleKeys.detail(scheduleId) });
-  // 선점하거나 놓으면 입장 시간도 바뀐다
-  const refreshAdmission = () => queryClient.invalidateQueries({ queryKey: queueKey(scheduleId) });
 
   const hold = useMutation({
     mutationFn: (seat: Seat) => holdSeat(seat.seatId),
@@ -48,7 +45,6 @@ export function SeatMap({
       setCheckingOut(true);
       reservation.reset();
       queryClient.setQueryData(holdKey(scheduleId), seatHold);
-      refreshAdmission();
     },
     // 실패하면 다른 사람이 먼저 잡은 경우일 수 있어 좌석을 다시 받는다
     onSettled: refreshSeats,
@@ -59,7 +55,6 @@ export function SeatMap({
       setCheckingOut(false);
       setPickedSeatId(null);
       queryClient.setQueryData(holdKey(scheduleId), null);
-      refreshAdmission();
       refreshSeats();
     },
   });
@@ -112,8 +107,6 @@ export function SeatMap({
     return (
       <Checkout
         hold={held}
-        expiresAtMs={heldAt + held.remainingMs}
-        showCountdown={!resultHref} // 연습은 대기열 화면이 같은 시간을 보여 준다
         confirming={reservation.isPending || (reservation.isSuccess && resultHref !== undefined)}
         releasing={release.isPending}
         errorMessage={actionErrorMessage(reservation.error ?? release.error)}
@@ -139,7 +132,7 @@ export function SeatMap({
       </Box>
 
       {/* 오픈되는 순간 좌석 위치가 밀리지 않도록 상자는 항상 같은 높이로 둔다.
-          연습은 대기열 화면이 남은 시간을 보여 주므로 매진됐을 때만 필요하다 */}
+          연습은 오픈 뒤에만 들어오므로 매진됐을 때만 필요하다 */}
       {(!resultHref || availableCount === 0) && (
         <Box mt="4" borderWidth="1px" rounded="lg" py="4" textAlign="center">
           <Text textStyle="sm" color="fg.muted">
@@ -221,7 +214,10 @@ export function SeatMap({
             </Text>
           ) : (
             <Text textStyle="sm" color={lostBeforeHolding ? "fg.error" : "fg.muted"} role="status">
-              {lostBeforeHolding ? "방금 다른 사람이 선택한 좌석입니다. 다시 선택하세요." : "좌석을 선택하세요."}
+              {lostBeforeHolding ? "방금 다른 사람이 선택한 좌석입니다. 다시 선택하세요."
+              : availableCount === 0
+                ? "모든 좌석이 팔렸습니다."
+                : "좌석을 선택하세요."}
             </Text>
           )}
           <Button
@@ -254,7 +250,7 @@ function actionErrorMessage(error: Error | null): string | null {
     return "이미 예매된 좌석입니다. 다른 좌석을 선택해 주세요.";
   }
   if (error instanceof ApiError && error.code === "NOT_ADMITTED") {
-    return "입장 시간이 끝났습니다. 다시 줄을 서 주세요.";
+    return "대기열을 거쳐 입장한 뒤에 예매할 수 있습니다.";
   }
   if (error instanceof ApiError && error.code === "TICKET_NOT_OPEN") {
     return "아직 예매 오픈 전입니다.";
