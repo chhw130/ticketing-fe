@@ -2,7 +2,7 @@ import { Container, Heading, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BackLink } from "@/components/back-link";
-import { SeatMap } from "./seat-map";
+import { SeatMap } from "@/components/seat-map";
 
 // 티켓팅 화면은 SEO가 필요 없다 (CLAUDE.md: 티켓팅 화면은 CSR)
 export const metadata: Metadata = {

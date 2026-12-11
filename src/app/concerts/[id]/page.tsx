@@ -18,6 +18,7 @@ import { BackLink } from "@/components/back-link";
 import { getConcert, getSchedules } from "@/lib/api";
 import { GENRE_LABEL } from "@/lib/concert";
 import { formatDateTime } from "@/lib/schedule";
+import { PracticeStart } from "./practice-start";
 
 export const dynamic = "force-dynamic";
 
@@ -93,31 +94,34 @@ async function ScheduleList({ concertId }: { concertId: string }) {
   const schedules = await getSchedules(concertId);
 
   return (
-    <Box as="section" mt="10">
-      <Heading as="h2" size="lg">
-        회차
-      </Heading>
-      {schedules.length === 0 ? (
-        <Text mt="3" textStyle="sm" color="fg.muted">
-          등록된 회차가 없습니다.
-        </Text>
-      ) : (
-        // separator: 항목 사이에 구분선을 넣는다 (Tailwind의 divide-y)
-        <Stack as="ul" mt="3" gap="0" borderWidth="1px" rounded="lg" separator={<Box borderTopWidth="1px" />}>
-          {schedules.map((schedule) => (
-            <LinkBox as="li" key={schedule.id} px="4" py="3" _hover={{ bg: "bg.muted" }}>
-              <Flex align="center" justify="space-between">
-                <LinkOverlay asChild fontWeight="medium">
-                  <NextLink href={`/schedules/${schedule.id}`}>{formatDateTime(schedule.startAt)}</NextLink>
-                </LinkOverlay>
-                <Text textStyle="sm" color="fg.muted">
-                  예매 오픈 {formatDateTime(schedule.ticketOpenAt)} &rarr;
-                </Text>
-              </Flex>
-            </LinkBox>
-          ))}
-        </Stack>
-      )}
-    </Box>
+    <>
+      <Box as="section" mt="10">
+        <Heading as="h2" size="lg">
+          회차
+        </Heading>
+        {schedules.length === 0 ? (
+          <Text mt="3" textStyle="sm" color="fg.muted">
+            등록된 회차가 없습니다.
+          </Text>
+        ) : (
+          // separator: 항목 사이에 구분선을 넣는다 (Tailwind의 divide-y)
+          <Stack as="ul" mt="3" gap="0" borderWidth="1px" rounded="lg" separator={<Box borderTopWidth="1px" />}>
+            {schedules.map((schedule) => (
+              <LinkBox as="li" key={schedule.id} px="4" py="3" _hover={{ bg: "bg.muted" }}>
+                <Flex align="center" justify="space-between">
+                  <LinkOverlay asChild fontWeight="medium">
+                    <NextLink href={`/schedules/${schedule.id}`}>{formatDateTime(schedule.startAt)}</NextLink>
+                  </LinkOverlay>
+                  <Text textStyle="sm" color="fg.muted">
+                    예매 오픈 {formatDateTime(schedule.ticketOpenAt)} &rarr;
+                  </Text>
+                </Flex>
+              </LinkBox>
+            ))}
+          </Stack>
+        )}
+      </Box>
+      {schedules.length > 0 && <PracticeStart schedules={schedules} />}
+    </>
   );
 }

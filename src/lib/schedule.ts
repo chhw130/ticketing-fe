@@ -14,20 +14,36 @@ export type SeatStatus = "AVAILABLE" | "SOLD";
 // 백엔드 SeatStatusResponse
 export type Seat = {
   seatId: number;
+  sectionNo: number;
   seatNumber: number;
   grade: SeatGrade;
   price: number;
   status: SeatStatus;
 };
 
-// 백엔드 ScheduleSeatsResponse (GET /api/schedules/{id}/seats)
-export type ScheduleSeats = {
+// 백엔드 ScheduleSeatsResponse (GET /api/schedules/{id}/sections/{sectionNo}/seats)
+export type SectionSeats = {
+  seats: Seat[];
+};
+
+// 백엔드 SectionStatusResponse. 한 구역에 여러 등급이 섞여 있으면 등급마다 한 줄씩 온다
+export type SectionStatus = {
+  sectionNo: number;
+  grade: SeatGrade;
+  price: number;
+  totalCount: number;
+  soldCount: number;
+};
+
+// 백엔드 ScheduleSectionsResponse (GET /api/schedules/{id}/sections)
+export type ScheduleSections = {
   scheduleId: number;
   concertId: number;
   startAt: string;
   ticketOpenAt: string;
   open: boolean;
-  seats: Seat[];
+  millisUntilOpen: number;
+  sections: SectionStatus[];
 };
 
 export const GRADE_ORDER: SeatGrade[] = ["VIP", "S", "A", "B"];
@@ -47,6 +63,21 @@ export const GRADE_COLOR: Record<SeatGrade, string> = {
 export function formatDateTime(value: string): string {
   const [date, time] = value.split("T");
   return `${date.replaceAll("-", ".")} ${time.slice(0, 5)}`;
+}
+
+// 27000 → "00:27", 3661000 → "1:01:01"
+export function formatRemaining(ms: number): string {
+  const total = Math.ceil(ms / 1000);
+  const hours = Math.floor(total / 3600);
+  const mmss = [Math.floor((total % 3600) / 60), total % 60].map((n) => String(n).padStart(2, "0")).join(":");
+  return hours > 0 ? `${hours}:${mmss}` : mmss;
+}
+
+// 구역이 나뉘기 전에 만든 회차는 구역 번호가 0이다
+export function formatSeat(seat: { grade: SeatGrade; sectionNo: number; seatNumber: number }): string {
+  return [`${seat.grade}석`, seat.sectionNo > 0 && `${seat.sectionNo}구역`, `${seat.seatNumber}번`]
+    .filter(Boolean)
+    .join(" ");
 }
 
 export function formatPrice(price: number): string {
