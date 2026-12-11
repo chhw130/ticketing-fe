@@ -13,8 +13,6 @@ export function concertsQuery(search: ConcertSearch) {
   return queryOptions({
     queryKey: ["concerts", search],
     queryFn: ({ signal }) => get<Page<Concert>>("/api/concerts", { params: search, signal }),
-    // 서버에서 채워 보낸 첫 화면을 브라우저가 곧바로 다시 요청하지 않게 한다
-    staleTime: 10_000,
   });
 }
 
