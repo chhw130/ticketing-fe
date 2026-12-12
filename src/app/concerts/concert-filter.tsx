@@ -5,18 +5,18 @@ import { type ConcertSearch, type ConcertStatus, concertsHref, STATUS_LABEL } fr
 
 const STATUSES: (ConcertStatus | undefined)[] = [undefined, "ONGOING", "UPCOMING", "ENDED"];
 
-// 조건은 모두 주소(?status=&title=)에 담는다. 새로고침이나 공유를 해도 같은 결과가 나온다
+// 조건은 모두 주소(?status=&keyword=)에 담는다. 새로고침이나 공유를 해도 같은 결과가 나온다
 export function ConcertFilter({
-  search: { status, title },
+  search: { status, keyword },
   onChange,
 }: {
   search: ConcertSearch;
   onChange: (next: ConcertSearch) => void;
 }) {
-  const submitTitle = (event: SubmitEvent<HTMLFormElement>) => {
+  const submitKeyword = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const value = String(new FormData(event.currentTarget).get("title")).trim();
-    onChange({ status, title: value || undefined, page: 1 });
+    const value = String(new FormData(event.currentTarget).get("keyword")).trim();
+    onChange({ status, keyword: value || undefined, page: 1 });
   };
 
   return (
@@ -25,11 +25,11 @@ export function ConcertFilter({
         {STATUSES.map((value) => (
           <Button key={value ?? "ALL"} asChild size="sm" variant={value === status ? "solid" : "ghost"}>
             <NextLink
-              href={concertsHref({ status: value, title, page: 1 })}
+              href={concertsHref({ status: value, keyword, page: 1 })}
               prefetch={false}
               onNavigate={(event) => {
                 event.preventDefault();
-                onChange({ status: value, title, page: 1 });
+                onChange({ status: value, keyword, page: 1 });
               }}
               aria-current={value === status ? "page" : undefined}
             >
@@ -38,19 +38,19 @@ export function ConcertFilter({
           </Button>
         ))}
       </HStack>
-      <form action="/concerts" onSubmit={submitTitle}>
+      <form action="/concerts" onSubmit={submitKeyword}>
         <HStack>
           {/* 주소가 바뀌면 입력값도 새로 채우도록 key를 준다 */}
           <Input
-            key={title ?? ""}
-            name="title"
+            key={keyword ?? ""}
+            name="keyword"
             type="search"
             size="sm"
             w="48"
             maxLength={100}
-            placeholder="공연명"
-            aria-label="공연명"
-            defaultValue={title}
+            placeholder="공연명, 장소, 지역"
+            aria-label="공연 검색"
+            defaultValue={keyword}
           />
           <Button type="submit" size="sm" variant="outline">
             검색

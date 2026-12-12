@@ -60,25 +60,25 @@ export const STATUS_COLOR: Record<ConcertStatus, string> = {
 
 export type ConcertSearch = {
   status?: ConcertStatus;
-  title?: string;
+  keyword?: string;
   page: number;
 };
 
 // 주소창의 값은 사용자가 마음대로 바꿀 수 있으므로, 잘못된 값은 무시한다
 export function parseConcertSearch(params: Record<string, string | string[] | undefined>): ConcertSearch {
-  const { status, title, page } = params;
+  const { status, keyword, page } = params;
   const pageNumber = Number(page);
   return {
     status: typeof status === "string" && Object.hasOwn(STATUS_LABEL, status) ? (status as ConcertStatus) : undefined,
-    title: typeof title === "string" && title.trim() ? title.trim() : undefined,
+    keyword: typeof keyword === "string" && keyword.trim() ? keyword.trim().slice(0, 100) : undefined,
     page: Number.isInteger(pageNumber) && pageNumber >= 1 && pageNumber <= 100_000 ? pageNumber : 1,
   };
 }
 
-export function concertsHref({ status, title, page }: ConcertSearch): string {
+export function concertsHref({ status, keyword, page }: ConcertSearch): string {
   const params = new URLSearchParams();
   if (status) params.set("status", status);
-  if (title) params.set("title", title);
+  if (keyword) params.set("keyword", keyword);
   if (page > 1) params.set("page", String(page));
   const query = params.toString();
   return query ? `/concerts?${query}` : "/concerts";
